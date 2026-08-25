@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Control de Hábitos - 31 Días</title>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=_CUpcZWaHt3R_GJWK6ui4hihGyPUn_0nSgHGDLSt67uWNYeDw7digYUfeiVgnggnZwdOrn5EdEF8WEs8BNt071UEgqVGWsIhSTxSFFakl3YJ4__qbvZjpEQKUqvbbmLdRUicqy61OiVr7-A20d7xAxf_7zpMAfvIw6AkNaXRIDrwbXM-vKEN00Tv1lNWBjm7xjyxQNSqShLFWuTMBBzIePGAOHzkMrEO_U_B8BNJ860P3AdZHVUpHLEi71zwmOtc_MuGYRl9E15rShoHOm9GEEsKmQ4n_WmS5UFyqiQgMuHY6a3rdEEy5D_0TkIVz9OM" charset="UTF-8"></script><style>
+    :root {
+      --bg-color: #faf8f5;
+      --card-bg: #ffffff;
+      --text-main: #2c3e50;
+      --text-muted: #7f8c8d;
+      --accent-color: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-light: #e0e7ff;
+      --border-color: #e2e8f0;
+      --cell-stroke: #cbd5e1;
+      --cell-active: #4f46e5;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* Pantalla de Login */
+    .login-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--bg-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: var(--card-bg);
+      padding: 30px 24px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      border: 1px solid var(--border-color);
+    }
+
+    .login-card h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.4rem;
+      color: var(--text-main);
+    }
+
+    .login-card p {
+      margin: 0 0 20px 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .login-input {
+      width: 100%;
+      padding: 14px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
+      margin-bottom: 12px;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+
+    .login-input:focus {
+      border-color: var(--accent-color);
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent-color);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-login:active {
+      background: var(--accent-hover);
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.82rem;
+      margin-top: 10px;
+      display: none;
+      font-weight: 600;
+    }
+
+    /* Contenedor principal de la App */
+    .app-container {
+      width: 100%;
+      max-width: 600px;
+      display: none; /* Se activa tras login */
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 30px;
+    }
+
+    .header-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+      border: 1px solid rgba(0,0,0,0.05);
+      position: relative;
+    }
+
+    .header-card h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .header-card h2 {
+      margin: 2px 0 12px 0;
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-logout {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: #f1f5f9;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .month-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .month-bar select, .month-bar input {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: #f8fafc;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .stats-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--accent-light);
+      padding: 12px;
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent-color);
+    }
+
+    .stat-lbl {
+      font-size: 0.75rem;
+      color: #475569;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .habits-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .habit-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .habit-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .habit-input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .habit-input:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .tracker-container {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 0;
+      overflow: hidden;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      max-width: 500px;
+      touch-action: manipulation;
+    }
+
+    .sector {
+      cursor: pointer;
+      fill: #ffffff;
+      stroke: var(--cell-stroke);
+      stroke-width: 0.8;
+      transition: fill 0.15s ease, opacity 0.15s ease;
+    }
+
+    .sector:active {
+      opacity: 0.7;
+    }
+
+    .sector.active {
+      fill: var(--accent-color);
+      stroke: #3730a3;
+    }
+
+    .day-label {
+      font-size: 8px;
+      font-weight: bold;
+      fill: var(--text-muted);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .habit-line-num {
+      font-size: 9px;
+      font-weight: bold;
+      fill: var(--text-main);
+      dominant-baseline: central;
+    }
+
+    .goals-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .goals-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    textarea {
+      width: 100%;
+      height: 90px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      padding: 10px;
+      font-size: 0.88rem;
+      resize: none;
+      outline: none;
+      background: #f8fafc;
+      color: var(--text-main);
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--accent-color);
+      background: #ffffff;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-clear {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .btn-clear:active {
+      background: #fca5a5;
+    }
+
+    .instructions {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <h2>🔒 Acceso Protegido</h2>
+    <p>Ingresa la contraseña para ingresar a tus hábitos.</p>
+    <input type="password" id="passInput" class="login-input" placeholder="••••••••" onkeyup="handleKey(event)">
+    <button class="btn-login" onclick="validatePassword()">Entrar</button>
+    <div class="error-msg" id="errorMsg">Contraseña incorrecta</div>
+  </div>
+</div>
+
+<!-- Main App Container -->
+<div class="app-container" id="appContainer">
+  
+  <div class="header-card">
+    <button class="btn-logout" onclick="logout()">Salir</button>
+    <h1>31 DÍAS</h1>
+    <h2>para mi progreso</h2>
+    
+    <div class="month-bar">
+      <select id="monthSelect" onchange="loadMonthData()">
+        <option value="0">Enero</option>
+        <option value="1">Febrero</option>
+        <option value="2">Marzo</option>
+        <option value="3">Abril</option>
+        <option value="4">Mayo</option>
+        <option value="5">Junio</option>
+        <option value="6">Julio</option>
+        <option value="7">Agosto</option>
+        <option value="8">Septiembre</option>
+        <option value="9">Octubre</option>
+        <option value="10">Noviembre</option>
+        <option value="11">Diciembre</option>
+      </select>
+      <input type="number" id="yearInput" value="2026" min="2020" max="2035" onchange="loadMonthData()" style="width: 80px;">
+    </div>
+  </div>
+
+  <div class="stats-card">
+    <div class="stat-box">
+      <span class="stat-val" id="statCompleted">0</span>
+      <span class="stat-lbl">Completados</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-val" id="statPercent">0%</span>
+      <span class="stat-lbl">Progreso Total</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>mis 8 Hábitos</span>
+      <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">(Escribe tus metas)</span>
+    </div>
+    <div class="habits-list" id="habitsInputsContainer"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>Registro Diario</span>
+      <span style="font-size: 0.75rem; color: var(--accent-color); font-weight: 600;">Toca para marcar</span>
+    </div>
+    <div class="tracker-container">
+      <svg id="trackerSvg" viewBox="0 0 540 500"></svg>
+    </div>
+  </div>
+
+  <div class="goals-grid">
+    <div class="card">
+      <div class="card-title" style="color: #dc2626;">Hacer Menos</div>
+      <textarea id="txtLess" placeholder="Ej: Redes sociales, azúcar, acostarme tarde..." oninput="saveGoalsData()"></textarea>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color: #16a34a;">Hacer Más</div>
+      <textarea id="txtMore" placeholder="Ej: Leer, tomar agua, caminar, meditar..." oninput="saveGoalsData()"></textarea>
+    </div>
+  </div>
+
+  <div class="actions-row">
+    <button class="btn btn-clear" onclick="resetCurrentMonth()">Reiniciar este Mes</button>
+  </div>
+
+  <div class="instructions">
+    💡 <b>Tip:</b> Puedes guardar esta página en la pantalla de inicio de tu celular ("Agregar a pantalla de inicio") para usarla como una App.
+  </div>
+
+</div>
+
+<script>
+  const PASS_SECRET = "eriva8305";
+  const TRACKS = 8;
+  const DAYS = 31;
+  const CX = 310, CY = 260;
+  const R_IN = 55, R_OUT = 225;
+  const SWEEP = 270;
+  const TRACK_WIDTH = (R_OUT - R_IN) / TRACKS;
+
+  let currentYear = new Date().getFullYear();
+  let currentMonth = new Date().getMonth();
+
+  let appState = {
+    habits: Array(8).fill(""),
+    grid: {},
+    less: "",
+    more: ""
+  };
+
+  window.onload = function() {
+    if (localStorage.getItem("tracker_auth") === "true") {
+      unlockApp();
+    }
+  };
+
+  function validatePassword() {
+    const input = document.getElementById("passInput").value;
+    if (input === PASS_SECRET) {
+      localStorage.setItem("tracker_auth", "true");
+      unlockApp();
+    } else {
+      document.getElementById("errorMsg").style.display = "block";
+    }
+  }
+
+  function handleKey(e) {
+    if (e.key === "Enter") validatePassword();
+  }
+
+  function unlockApp() {
+    document.getElementById("loginOverlay").style.display = "none";
+    document.getElementById("appContainer").style.display = "flex";
+    
+    document.getElementById('yearInput').value = currentYear;
+    document.getElementById('monthSelect').value = currentMonth;
+
+    createHabitInputs();
+    renderSvgTracker();
+    loadMonthData();
+  }
+
+  function logout() {
+    localStorage.removeItem("tracker_auth");
+    location.reload();
+  }
+
+  function getStorageKey() {
+    return `habit_tracker_${currentYear}_${currentMonth}`;
+  }
+
+  function createHabitInputs() {
+    const container = document.getElementById('habitsInputsContainer');
+    container.innerHTML = '';
+    for (let i = 0; i < TRACKS; i++) {
+      const div = document.createElement('div');
+      div.className = 'habit-item';
+      div.innerHTML = `
+        <span class="habit-num">${i + 1}</span>
+        <input type="text" class="habit-input" id="habitInput_${i}" 
+               placeholder="Hábito ${i + 1}..." 
+               oninput="saveHabitsData()">
+      `;
+      container.appendChild(div);
+    }
+  }
+
+  function renderSvgTracker() {
+    const svg = document.getElementById('trackerSvg');
+    let svgInner = '';
+
+    for (let h = 0; h < TRACKS; h++) {
+      for (let d = 0; d < DAYS; d++) {
+        const pathData = getSectorPath(h, d);
+        svgInner += `<path d="${pathData}" class="sector" id="sector_${h}_${d}" onclick="toggleSector(${h}, ${d})"></path>
+`;
+      }
+    }
+
+    for (let h = 0; h <= TRACKS; h++) {
+      const r = R_IN + h * TRACK_WIDTH;
+      svgInner += `<path d="M ${CX} ${CY - r} A ${r} ${r} 0 1 1 ${CX - r} ${CY}" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+`;
+      svgInner += `<line x1="20" y1="${CY - r}" x2="${CX}" y2="${CY - r}" stroke="#cbd5e1" stroke-width="1"/>
+`;
+
+      if (h < TRACKS) {
+        const yTop = CY - R_OUT + h * TRACK_WIDTH;
+        const yBot = CY - R_OUT + (h + 1) * TRACK_WIDTH;
+        const yMid = (yTop + yBot) / 2;
+        svgInner += `<text x="25" y="${yMid}" class="habit-line-num">${h + 1}.</text>
+`;
+      }
+    }
+
+    for (let d = 0; d <= DAYS; d++) {
+      const angle = -90 + d * (SWEEP / DAYS);
+      const rad = (angle * Math.PI) / 180;
+      const x1 = CX + R_IN * Math.cos(rad);
+      const y1 = CY + R_IN * Math.sin(rad);
+      const x2 = CX + R_OUT * Math.cos(rad);
+      const y2 = CY + R_OUT * Math.sin(rad);
+      svgInner += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#cbd5e1" stroke-width="1"/>
+`;
+
+      if (d < DAYS) {
+        const midAngle = -90 + (d + 0.5) * (SWEEP / DAYS);
+        const midRad = (midAngle * Math.PI) / 180;
+        const tr = R_OUT + 12;
+        const tx = CX + tr * Math.cos(midRad);
+        const ty = CY + tr * Math.sin(midRad);
+        
+        let rot = midAngle + 90;
+        if (rot > 90 && rot < 270) rot -= 180;
+
+        svgInner += `<text x="${tx}" y="${ty}" class="day-label" transform="rotate(${rot}, ${tx}, ${ty})">${d + 1}</text>
+`;
+      }
+    }
+
+    svg.innerHTML = svgInner;
+  }
+
+  function getSectorPath(habitIdx, dayIdx) {
+    const r_inner = R_IN + habitIdx * TRACK_WIDTH;
+    const r_outer = R_IN + (habitIdx + 1) * TRACK_WIDTH;
+
+    const a1 = -90 + dayIdx * (SWEEP / DAYS);
+    const a2 = -90 + (dayIdx + 1) * (SWEEP / DAYS);
+
+    const rad1 = (a1 * Math.PI) / 180;
+    const rad2 = (a2 * Math.PI) / 180;
+
+    const x1_in = CX + r_inner * Math.cos(rad1);
+    const y1_in = CY + r_inner * Math.sin(rad1);
+    const x2_in = CX + r_inner * Math.cos(rad2);
+    const y2_in = CY + r_inner * Math.sin(rad2);
+
+    const x1_out = CX + r_outer * Math.cos(rad1);
+    const y1_out = CY + r_outer * Math.sin(rad1);
+    const x2_out = CX + r_outer * Math.cos(rad2);
+    const y2_out = CY + r_outer * Math.sin(rad2);
+
+    return `M ${x1_in} ${y1_in} L ${x1_out} ${y1_out} A ${r_outer} ${r_outer} 0 0 1 ${x2_out} ${y2_out} L ${x2_in} ${y2_in} A ${r_inner} ${r_inner} 0 0 0 ${x1_in} ${y1_in} Z`;
+  }
+
+  function toggleSector(habitIdx, dayIdx) {
+    const key = `${habitIdx}_${dayIdx}`;
+    appState.grid[key] = !appState.grid[key];
+    
+    updateSectorVisual(habitIdx, dayIdx);
+    saveToStorage();
+    updateStats();
+  }
+
+  function updateSectorVisual(habitIdx, dayIdx) {
+    const el = document.getElementById(`sector_${habitIdx}_${dayIdx}`);
+    if (!el) return;
+    const isDone = appState.grid[`${habitIdx}_${dayIdx}`];
+    if (isDone) {
+      el.classList.add('active');
+    } else {
+      el.classList.remove('active');
+    }
+  }
+
+  function saveHabitsData() {
+    for (let i = 0; i < TRACKS; i++) {
+      const input = document.getElementById(`habitInput_${i}`);
+      appState.habits[i] = input ? input.value : "";
+    }
+    saveToStorage();
+  }
+
+  function saveGoalsData() {
+    appState.less = document.getElementById('txtLess').value;
+    appState.more = document.getElementById('txtMore').value;
+    saveToStorage();
+  }
+
+  function saveToStorage() {
+    localStorage.setItem(getStorageKey(), JSON.stringify(appState));
+  }
+
+  function loadMonthData() {
+    currentYear = parseInt(document.getElementById('yearInput').value) || new Date().getFullYear();
+    currentMonth = parseInt(document.getElementById('monthSelect').value);
+
+    const data = localStorage.getItem(getStorageKey());
+    if (data) {
+      appState = JSON.parse(data);
+    } else {
+      appState = {
+        habits: appState.habits || Array(8).fill(""),
+        grid: {},
+        less: "",
+        more: ""
+      };
+    }
+
+    for (let i = 0; i < TRACKS; i++) {
+      const input = document.getElementById(`habitInput_${i}`);
+      if (input) input.value = appState.habits[i] || "";
+    }
+
+    document.getElementById('txtLess').value = appState.less || "";
+    document.getElementById('txtMore').value = appState.more || "";
+
+    for (let h = 0; h < TRACKS; h++) {
+      for (let d = 0; d < DAYS; d++) {
+        updateSectorVisual(h, d);
+      }
+    }
+
+    updateStats();
+  }
+
+  function updateStats() {
+    let completedCount = 0;
+    for (let key in appState.grid) {
+      if (appState.grid[key]) completedCount++;
+    }
+
+    const totalPossible = TRACKS * DAYS;
+    const percent = Math.round((completedCount / totalPossible) * 100);
+
+    document.getElementById('statCompleted').innerText = completedCount;
+    document.getElementById('statPercent').innerText = `${percent}%`;
+  }
+
+  function resetCurrentMonth() {
+    if (confirm("¿Estás seguro de que deseas reiniciar todos los marcadores de este mes?")) {
+      appState.grid = {};
+      saveToStorage();
+      loadMonthData();
+    }
+  }
+</script>
+
+</body>
+</html>
