@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Control de Hábitos - 31 Días</title>
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=_CUpcZWaHt3R_GJWK6ui4hihGyPUn_0nSgHGDLSt67uWNYeDw7digYUfeiVgnggnZwdOrn5EdEF8WEs8BNt071UEgqVGWsIhSTxSFFakl3YJ4__qbvZjpEQKUqvbbmLdRUicqy61OiVr7-A20d7xAxf_7zpMAfvIw6AkNaXRIDrwbXM-vKEN00Tv1lNWBjm7xjyxQNSqShLFWuTMBBzIePGAOHzkMrEO_U_B8BNJ860P3AdZHVUpHLEi71zwmOtc_MuGYRl9E15rShoHOm9GEEsKmQ4n_WmS5UFyqiQgMuHY6a3rdEEy5D_0TkIVz9OM" charset="UTF-8"></script><style>
+  <style>
     :root {
       --bg-color: #faf8f5;
       --card-bg: #ffffff;
@@ -16,6 +16,8 @@
       --border-color: #e2e8f0;
       --cell-stroke: #cbd5e1;
       --cell-active: #4f46e5;
+      --success-color: #059669;
+      --success-bg: #d1fae5;
     }
 
     * {
@@ -69,20 +71,42 @@
       color: var(--text-muted);
     }
 
+    .login-field {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .login-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
     .login-input {
       width: 100%;
-      padding: 14px;
+      padding: 12px 14px;
       border: 1.5px solid var(--border-color);
       border-radius: 12px;
-      font-size: 1rem;
+      font-size: 0.95rem;
       outline: none;
-      margin-bottom: 12px;
-      text-align: center;
-      letter-spacing: 2px;
+      transition: border-color 0.2s;
     }
 
     .login-input:focus {
       border-color: var(--accent-color);
+    }
+
+    .remember-container {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      cursor: pointer;
     }
 
     .btn-login {
@@ -105,7 +129,7 @@
     .error-msg {
       color: #dc2626;
       font-size: 0.82rem;
-      margin-top: 10px;
+      margin-top: 12px;
       display: none;
       font-weight: 600;
     }
@@ -114,7 +138,7 @@
     .app-container {
       width: 100%;
       max-width: 600px;
-      display: none; /* Se activa tras login */
+      display: none;
       flex-direction: column;
       gap: 16px;
       padding-bottom: 30px;
@@ -344,7 +368,14 @@
       background: #ffffff;
     }
 
-    .actions-row {
+    .json-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 5px;
+    }
+
+    .btn-group {
       display: flex;
       gap: 10px;
     }
@@ -355,18 +386,30 @@
       border: none;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-export {
+      background: var(--accent-light);
+      color: var(--accent-color);
+    }
+
+    .btn-import {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
     }
 
     .btn-clear {
       background: #fee2e2;
       color: #dc2626;
-    }
-
-    .btn-clear:active {
-      background: #fca5a5;
+      width: 100%;
     }
 
     .instructions {
@@ -375,26 +418,45 @@
       text-align: center;
       line-height: 1.4;
     }
+
+    #fileInputJSON {
+      display: none;
+    }
   </style>
 </head>
 <body>
 
-<!-- Login Screen -->
+<!-- Pantalla de Login -->
 <div class="login-overlay" id="loginOverlay">
   <div class="login-card">
-    <h2>🔒 Acceso Protegido</h2>
-    <p>Ingresa la contraseña para ingresar a tus hábitos.</p>
-    <input type="password" id="passInput" class="login-input" placeholder="••••••••" onkeyup="handleKey(event)">
-    <button class="btn-login" onclick="validatePassword()">Entrar</button>
-    <div class="error-msg" id="errorMsg">Contraseña incorrecta</div>
+    <h2>👤 Iniciar Sesión</h2>
+    <p>Ingresa tus credenciales para acceder a tus hábitos.</p>
+    
+    <div class="login-field">
+      <label for="userInput">Usuario</label>
+      <input type="text" id="userInput" class="login-input" placeholder="Tu usuario" onkeyup="handleKey(event)">
+    </div>
+
+    <div class="login-field">
+      <label for="passInput">Contraseña</label>
+      <input type="password" id="passInput" class="login-input" placeholder="••••••••" onkeyup="handleKey(event)">
+    </div>
+
+    <label class="remember-container">
+      <input type="checkbox" id="rememberMe" checked>
+      <span>Recordar sesión en este dispositivo</span>
+    </label>
+
+    <button class="btn-login" onclick="validateLogin()">Iniciar Sesión</button>
+    <div class="error-msg" id="errorMsg">Usuario o contraseña incorrectos</div>
   </div>
 </div>
 
-<!-- Main App Container -->
+<!-- Contenedor Principal -->
 <div class="app-container" id="appContainer">
   
   <div class="header-card">
-    <button class="btn-logout" onclick="logout()">Salir</button>
+    <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
     <h1>31 DÍAS</h1>
     <h2>para mi progreso</h2>
     
@@ -457,18 +519,32 @@
     </div>
   </div>
 
-  <div class="actions-row">
-    <button class="btn btn-clear" onclick="resetCurrentMonth()">Reiniciar este Mes</button>
+  <!-- Gestión JSON -->
+  <div class="card">
+    <div class="card-title">
+      <span>💾 Copia de Seguridad JSON</span>
+    </div>
+    <div class="json-actions">
+      <div class="btn-group">
+        <button class="btn btn-export" onclick="exportToJSON()">📥 Guardar en JSON</button>
+        <button class="btn btn-import" onclick="triggerFileInput()">📤 Cargar JSON</button>
+        <input type="file" id="fileInputJSON" accept=".json" onchange="importFromJSON(event)">
+      </div>
+      <button class="btn btn-clear" onclick="resetCurrentMonth()">Reiniciar Marcadores del Mes</button>
+    </div>
   </div>
 
   <div class="instructions">
-    💡 <b>Tip:</b> Puedes guardar esta página en la pantalla de inicio de tu celular ("Agregar a pantalla de inicio") para usarla como una App.
+    💡 <b>Guardado en JSON:</b> Usa "Guardar en JSON" para descargar un archivo con toda tu información.
   </div>
 
 </div>
 
 <script>
-  const PASS_SECRET = "eriva8305";
+  // CREDANCIALES (Modifica aquí tu usuario y contraseña deseados)
+  const VALID_USER = "eriva";
+  const VALID_PASS = "eriva8305";
+
   const TRACKS = 8;
   const DAYS = 31;
   const CX = 310, CY = 260;
@@ -487,15 +563,22 @@
   };
 
   window.onload = function() {
-    if (localStorage.getItem("tracker_auth") === "true") {
+    if (localStorage.getItem("tracker_auth") === "true" || sessionStorage.getItem("tracker_auth") === "true") {
       unlockApp();
     }
   };
 
-  function validatePassword() {
-    const input = document.getElementById("passInput").value;
-    if (input === PASS_SECRET) {
-      localStorage.setItem("tracker_auth", "true");
+  function validateLogin() {
+    const user = document.getElementById("userInput").value.trim();
+    const pass = document.getElementById("passInput").value.trim();
+    const rememberMe = document.getElementById("rememberMe").checked;
+
+    if (user === VALID_USER && pass === VALID_PASS) {
+      if (rememberMe) {
+        localStorage.setItem("tracker_auth", "true");
+      } else {
+        sessionStorage.setItem("tracker_auth", "true");
+      }
       unlockApp();
     } else {
       document.getElementById("errorMsg").style.display = "block";
@@ -503,7 +586,7 @@
   }
 
   function handleKey(e) {
-    if (e.key === "Enter") validatePassword();
+    if (e.key === "Enter") validateLogin();
   }
 
   function unlockApp() {
@@ -520,6 +603,7 @@
 
   function logout() {
     localStorage.removeItem("tracker_auth");
+    sessionStorage.removeItem("tracker_auth");
     location.reload();
   }
 
@@ -550,24 +634,20 @@
     for (let h = 0; h < TRACKS; h++) {
       for (let d = 0; d < DAYS; d++) {
         const pathData = getSectorPath(h, d);
-        svgInner += `<path d="${pathData}" class="sector" id="sector_${h}_${d}" onclick="toggleSector(${h}, ${d})"></path>
-`;
+        svgInner += `<path d="${pathData}" class="sector" id="sector_${h}_${d}" onclick="toggleSector(${h}, ${d})"></path>\n`;
       }
     }
 
     for (let h = 0; h <= TRACKS; h++) {
       const r = R_IN + h * TRACK_WIDTH;
-      svgInner += `<path d="M ${CX} ${CY - r} A ${r} ${r} 0 1 1 ${CX - r} ${CY}" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-`;
-      svgInner += `<line x1="20" y1="${CY - r}" x2="${CX}" y2="${CY - r}" stroke="#cbd5e1" stroke-width="1"/>
-`;
+      svgInner += `<path d="M ${CX} ${CY - r} A ${r} ${r} 0 1 1 ${CX - r} ${CY}" fill="none" stroke="#cbd5e1" stroke-width="1"/>\n`;
+      svgInner += `<line x1="20" y1="${CY - r}" x2="${CX}" y2="${CY - r}" stroke="#cbd5e1" stroke-width="1"/>\n`;
 
       if (h < TRACKS) {
         const yTop = CY - R_OUT + h * TRACK_WIDTH;
         const yBot = CY - R_OUT + (h + 1) * TRACK_WIDTH;
         const yMid = (yTop + yBot) / 2;
-        svgInner += `<text x="25" y="${yMid}" class="habit-line-num">${h + 1}.</text>
-`;
+        svgInner += `<text x="25" y="${yMid}" class="habit-line-num">${h + 1}.</text>\n`;
       }
     }
 
@@ -578,8 +658,7 @@
       const y1 = CY + R_IN * Math.sin(rad);
       const x2 = CX + R_OUT * Math.cos(rad);
       const y2 = CY + R_OUT * Math.sin(rad);
-      svgInner += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#cbd5e1" stroke-width="1"/>
-`;
+      svgInner += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#cbd5e1" stroke-width="1"/>\n`;
 
       if (d < DAYS) {
         const midAngle = -90 + (d + 0.5) * (SWEEP / DAYS);
@@ -591,8 +670,7 @@
         let rot = midAngle + 90;
         if (rot > 90 && rot < 270) rot -= 180;
 
-        svgInner += `<text x="${tx}" y="${ty}" class="day-label" transform="rotate(${rot}, ${tx}, ${ty})">${d + 1}</text>
-`;
+        svgInner += `<text x="${tx}" y="${ty}" class="day-label" transform="rotate(${rot}, ${tx}, ${ty})">${d + 1}</text>\n`;
       }
     }
 
@@ -712,6 +790,57 @@
       saveToStorage();
       loadMonthData();
     }
+  }
+
+  function exportToJSON() {
+    let backupData = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      let key = localStorage.key(i);
+      if (key.startsWith("habit_tracker_")) {
+        try {
+          backupData[key] = JSON.parse(localStorage.getItem(key));
+        } catch(e) {}
+      }
+    }
+
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData, null, 2));
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute("href", dataStr);
+    
+    const todayStr = new Date().toISOString().slice(0, 10);
+    downloadAnchor.setAttribute("download", `mis_habitos_backup_${todayStr}.json`);
+    
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+  }
+
+  function triggerFileInput() {
+    document.getElementById('fileInputJSON').click();
+  }
+
+  function importFromJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const importedData = JSON.parse(e.target.result);
+        let count = 0;
+        for (let key in importedData) {
+          if (key.startsWith("habit_tracker_")) {
+            localStorage.setItem(key, JSON.stringify(importedData[key]));
+            count++;
+          }
+        }
+        alert(`¡Éxito! Se han restaurado ${count} mes(es) de datos.`);
+        loadMonthData();
+      } catch (err) {
+        alert("El archivo seleccionado no es un JSON válido de la aplicación.");
+      }
+    };
+    reader.readAsText(file);
   }
 </script>
 
